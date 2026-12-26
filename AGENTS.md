@@ -5,7 +5,7 @@ Everything here is public: files, commits, tags, release notes, and every text i
 ## Never publish
 
 - **Personal details** of the owner or anyone else: names, email addresses, places, employers, other accounts or repositories, device names, local paths, IP addresses.
-- **Keys**: the signing key and its password, API keys, tokens. The app's source stays private because the signing key lies next to it.
+- **Keys**: the signing key and its password, API keys, tokens. The app's source stays private too.
 - **Reading habits**: titles, authors, links, genres, tags, searches, bookmarks, progress or pictures of any story that someone really reads. This includes examples and hints in the app.
 - **Traces of the work**: chats, prompts, logs, crash reports, test data, or why a change was made and for whom.
 
