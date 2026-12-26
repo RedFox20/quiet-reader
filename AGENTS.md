@@ -1,6 +1,6 @@
 # Rules for this repository
 
-Everything here is public: files, commits, tags, release notes, and every text inside an APK. It holds `README.md`, this file and the APKs of the releases, nothing else.
+Everything here is public: files, commits, tags, release notes, and every text inside an APK. It holds `README.md`, this file, the release workflow and the APKs of the releases, nothing else.
 
 ## Never publish
 
@@ -20,10 +20,15 @@ Examples are invented and generic. Screenshots show only invented stories from t
        find apk -type f ! -name '*.woff2' -exec strings -a {} + -exec strings -a -el {} + | sort -u
 
 3. Check the certificate against the README. Android refuses an update signed with another key.
-4. Tag it `v` and numbers only, such as `v1.7`: the app compares them. Attach exactly one file, `quiet-reader.apk`.
-5. Release notes say what changed for a reader, in a few generic words.
-6. Commit as `Quiet Reader <noreply@quiet-reader.invalid>`, never with a personal name or address.
+4. Raise the version. It is numbers only, such as `1.7`: the app compares them.
+5. Commit the APK as `quiet-reader.apk` on top of `main`, and push that commit to a branch `release/<version>`, never to `main`. The commit message becomes the release notes: what changed for a reader, in a few generic words.
+
+The workflow does the rest: it checks the certificate, tags `v<version>`, publishes the release, deletes the branch, and deletes all releases and tags but the newest 10. Its log is public too.
+
+## Commits
+
+Commit as `Quiet Reader <noreply@quiet-reader.invalid>` and push. Don't edit files or merge pull requests on github.com: that writes the account's name and address into the history.
 
 ## If something slipped through
 
-Deleting it is not enough, since others may have a copy. Tell the owner at once. Revoke a leaked key. Remove the release, or recreate the repository if it is in the history.
+Deleting it is not enough, since others may have a copy. Tell the owner at once. Revoke a leaked key. Remove the release and its tag, or recreate the repository if it is in the history.

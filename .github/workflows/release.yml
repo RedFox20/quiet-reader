@@ -1,0 +1,45 @@
+# An APK pushed to a branch release/<version> is checked, tagged and released. The branch is deleted, so no APK stays in the history.
+name: Release
+
+on:
+  push:
+    branches: ["release/**"]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CERTIFICATE: 936f8343effb795611e96b2f565c94b0a05b8e484fd74743842e1c68d75842c3
+      KEEP: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the signature and read the version
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs quiet-reader.apk > certs.txt
+          grep "certificate SHA-256 digest: $CERTIFICATE" certs.txt
+          "$tools/aapt2" dump badging quiet-reader.apk > badging.txt
+          version=$(sed -nE "s/^package: name='app.quietreader' .*versionName='([0-9]+(\.[0-9]+){1,2})'.*/\1/p" badging.txt)
+          test -n "$version"
+          echo "VERSION=$version" | tee -a "$GITHUB_ENV"
+
+      # The commit message is the release notes. A version that exists already gets this APK instead.
+      - name: Tag and release
+        run: |
+          git fetch -q origin main
+          git log -1 --format=%B > notes.txt
+          gh release create "v$VERSION" quiet-reader.apk --target "$(git rev-parse FETCH_HEAD)" --title "$VERSION" --notes-file notes.txt --latest ||
+            gh release upload "v$VERSION" quiet-reader.apk --clobber
+          git push -q origin --delete "$GITHUB_REF_NAME"
+
+      - name: Delete all but the newest versions
+        run: |
+          gh release list --limit 1000 --json tagName,publishedAt --jq "sort_by(.publishedAt) | reverse | .[$KEEP:][].tagName" > old.txt
+          while read -r tag; do gh release delete "$tag" --cleanup-tag --yes; done < old.txt
